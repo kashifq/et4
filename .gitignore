@@ -1,0 +1,8 @@
+.gradle/
+build/
+*.dylib
+.DS_Store
+
+# Ignore IntelliJ's per-machine files, but share the run configurations.
+.idea/*
+!.idea/runConfigurations/

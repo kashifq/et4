@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ET4 Chat" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="ai.et4.MainKt" />
+    <module name="et4.main" />
+    <!-- Panama restricted-method access; ds4 Metal sources resolve relative to CWD. -->
+    <option name="VM_PARAMETERS" value="--enable-native-access=ALL-UNNAMED" />
+    <option name="PROGRAM_PARAMETERS" value="--model=/Users/kashif/code/ai/ds4/ds4flash.gguf" />
+    <option name="WORKING_DIRECTORY" value="/Users/kashif/code/ai/ds4" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -1,0 +1,36 @@
+diff --git a/ds4_metal.m b/ds4_metal.m
+index 6b2910f..9e867d9 100644
+--- a/ds4_metal.m
++++ b/ds4_metal.m
+@@ -1635,7 +1635,14 @@ static int ds4_gpu_compile_tensor_probe(void) {
+ 
+         NSError *error = nil;
+         NSString *source = [NSString stringWithUTF8String:src];
+-        id<MTLLibrary> probe_library = [g_device newLibraryWithSource:source options:[MTLCompileOptions new] error:&error];
++        // Pin MSL 4.0 explicitly. Otherwise the default Metal language version is
++        // derived from the *host executable's* linked macOS SDK; a process built
++        // against a pre-26 SDK (e.g. a JVM/Panama embedder) would default to an
++        // older language where mpp::tensor_ops / dextents are undeclared, so this
++        // probe would wrongly fail on M5 hardware that does support the tensor API.
++        MTLCompileOptions *probe_opts = [MTLCompileOptions new];
++        probe_opts.languageVersion = MTLLanguageVersion4_0;
++        id<MTLLibrary> probe_library = [g_device newLibraryWithSource:source options:probe_opts error:&error];
+         if (!probe_library) {
+             fprintf(stderr, "ds4: Metal 4 tensor API probe compile failed: %s\n",
+                     error ? [[error localizedDescription] UTF8String] : "(unknown)");
+@@ -4321,6 +4328,15 @@ int ds4_gpu_init(void) {
+         NSMutableDictionary *macros = [NSMutableDictionary new];
+         if (g_metal4_tensor_api_enabled) {
+             macros[@"DS4_METAL_HAS_TENSOR"] = @"1";
++#if defined(__MAC_OS_X_VERSION_MAX_ALLOWED) && __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
++            if (@available(macOS 26.0, *)) {
++                // Match the probe: pin MSL 4.0 so the tensor kernels actually compile
++                // even when the host executable was linked against a pre-26 SDK (e.g. a
++                // JVM/Panama embedder), whose default Metal language version is too old
++                // for the mpp::tensor_ops cooperative-matmul kernels.
++                options.languageVersion = MTLLanguageVersion4_0;
++            }
++#endif
+             fprintf(stderr, "ds4: Metal 4 tensor API enabled for Tensor kernels\n");
+         }
+ 
